@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serve na minha moto?</title>
+<style>
+:root{color-scheme:light dark;--fundo:#e9edf0;--caixa:#fff;--texto:#17232e;--azul:#1457a8;--linha:#b8c3cc;--placa:#ffc928}
+@media(prefers-color-scheme:dark){:root{--fundo:#131b22;--caixa:#1d2832;--texto:#e8eef3;--azul:#7db8ff;--linha:#3b4b59}}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}
+h1{background:var(--placa);color:#17232e;padding:.5rem 1rem;border-radius:6px;font-stretch:condensed}
+label{display:block;margin:.75rem 0;font-weight:600}
+select,input{display:block;width:100%;box-sizing:border-box;padding:.7rem;font:inherit;background:var(--caixa);color:var(--texto);border:1px solid var(--linha);border-radius:6px}
+article{background:var(--caixa);border-left:6px solid var(--azul);padding:.75rem 1rem;margin:.75rem 0}
+code{color:var(--azul);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Serve na minha moto?</h1>
+<p>Os dados atuais são de exemplo. Não use para comprar peças.</p>
+<label>Modelo e ano<select id="moto"></select></label>
+<label>Buscar peça<input id="busca" type="search" placeholder="Ex.: pastilha, freio, EX-TR-10"></label>
+<div id="lista" aria-live="polite"></div>
+</main>
+<script src="dados.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const nomeMoto = m => `${m.modelo} (${m.ano})`;
+const limpar = t => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+function criar(tag, texto, pai) {
+  const e = document.createElement(tag);
+  e.textContent = texto;
+  pai.append(e);
+  return e;
+}
+MOTOS.forEach((m, i) => $("moto").add(new Option(nomeMoto(m), i)));
+function mostrar() {
+  const atual = MOTOS[$("moto").value], q = limpar($("busca").value);
+  const pecas = atual.pecas.filter(p => limpar(`${p.parte} ${p.nome} ${p.codigo}`).includes(q));
+  $("lista").replaceChildren();
+  if (!pecas.length) criar("p", "Nenhuma peça encontrada. Tente outro nome ou código.", $("lista"));
+  for (const p of pecas) {
+    const caixa = criar("article", "", $("lista"));
+    criar("strong", `${p.parte}: ${p.nome}`, caixa);
+    criar("div", "Código ", caixa).append(Object.assign(document.createElement("code"), { textContent: p.codigo }));
+    const outras = MOTOS.filter(m => m !== atual && m.pecas.some(x => x.codigo === p.codigo)).map(nomeMoto);
+    criar("div", outras.length ? `Também serve em: ${outras.join(", ")}` : "Nenhuma outra moto cadastrada usa este código.", caixa);
+  }
+}
+$("moto").onchange = mostrar;
+$("busca").oninput = mostrar;
+mostrar();
+</script>
+</body>
+</html>
