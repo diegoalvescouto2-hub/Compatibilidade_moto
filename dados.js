@@ -1,17 +1,13 @@
-// DADOS DE EXEMPLO (fictícios). Troque por dados conferidos em catálogo.
-// Peças com o mesmo "codigo" são consideradas compatíveis.
+// Fontes: anúncios e lojas (não é o catálogo oficial). Confirme antes de comprar.
+// Peças com o mesmo "codigo" aparecem como compatíveis.
+const filtro = { parte: "Motor", nome: "Filtro de ar (original Honda)", codigo: "17211-KVS-F00" };
+const pastilha = { parte: "Freio", nome: "Pastilha dianteira Cobreq (só versão com disco)", codigo: "N-949" };
 const MOTOS = [
-  { modelo: "Moto Exemplo 150", ano: 2020, pecas: [
-    { parte: "Freio", nome: "Pastilha dianteira", codigo: "EX-FR-01" },
-    { parte: "Transmissão", nome: "Kit relação", codigo: "EX-TR-10" },
-    { parte: "Elétrica", nome: "Bateria", codigo: "EX-EL-05" }
+  { modelo: "Honda CG 150 Fan", ano: 2015, pecas: [
+    filtro, pastilha,
+    { parte: "Ignição", nome: "Vela NGK", codigo: "CPR8EA-9" },
+    { parte: "Freio", nome: "Lona traseira Cobreq", codigo: "0302-CP" }
   ]},
-  { modelo: "Moto Exemplo 150", ano: 2021, pecas: [
-    { parte: "Freio", nome: "Pastilha dianteira", codigo: "EX-FR-01" },
-    { parte: "Elétrica", nome: "Bateria", codigo: "EX-EL-05" }
-  ]},
-  { modelo: "Moto Exemplo 160", ano: 2022, pecas: [
-    { parte: "Freio", nome: "Pastilha dianteira", codigo: "EX-FR-02" },
-    { parte: "Transmissão", nome: "Kit relação", codigo: "EX-TR-10" }
-  ]}
+  { modelo: "Honda CG 150 Titan", ano: 2015, pecas: [ filtro, pastilha ]},
+  { modelo: "Honda CG 160 Fan", ano: 2016, pecas: [ filtro ]}
 ];
