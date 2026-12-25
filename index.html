@@ -3,55 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serve na minha moto?</title>
+<title>Peça para a moto</title>
 <style>
-:root{color-scheme:light dark;--fundo:#e9edf0;--caixa:#fff;--texto:#17232e;--azul:#1457a8;--linha:#b8c3cc;--placa:#ffc928}
-@media(prefers-color-scheme:dark){:root{--fundo:#131b22;--caixa:#1d2832;--texto:#e8eef3;--azul:#7db8ff;--linha:#3b4b59}}
-body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
-main{max-width:40rem;margin:auto;padding:1rem}
-h1{background:var(--placa);color:#17232e;padding:.5rem 1rem;border-radius:6px;font-stretch:condensed}
+:root{color-scheme:light dark;--azul:#1457a8}
+body{margin:0 auto;max-width:36rem;padding:1rem;font:17px/1.5 system-ui,sans-serif}
+h1{background:#ffc928;color:#17232e;padding:.5rem 1rem;border-radius:6px}
 label{display:block;margin:.75rem 0;font-weight:600}
-select,input{display:block;width:100%;box-sizing:border-box;padding:.7rem;font:inherit;background:var(--caixa);color:var(--texto);border:1px solid var(--linha);border-radius:6px}
-article{background:var(--caixa);border-left:6px solid var(--azul);padding:.75rem 1rem;margin:.75rem 0}
-code{color:var(--azul);font-weight:700}
+input,button,a{display:block;box-sizing:border-box;width:100%;padding:.75rem;font:inherit;border-radius:6px}
+input{border:1px solid #888}
+button,a{background:var(--azul);color:#fff;border:0;margin:.6rem 0;text-align:center;text-decoration:none}
 </style>
 </head>
 <body>
-<main>
-<h1>Serve na minha moto?</h1>
-<p>Dados reunidos de lojas. Confirme o código no catálogo ou pelo chassi antes de comprar.</p>
-<label>Modelo e ano<select id="moto"></select></label>
-<label>Buscar peça<input id="busca" type="search" placeholder="Ex.: pastilha, filtro, vela"></label>
-<div id="lista" aria-live="polite"></div>
-</main>
-<script src="dados.js"></script>
+<h1>Peça para a moto</h1>
+<form id="f">
+<label>Moto<input id="moto" required placeholder="Ex.: Honda CG 150 Fan"></label>
+<label>Ano<input id="ano" required inputmode="numeric" pattern="[0-9]{4}" placeholder="Ex.: 2015"></label>
+<label>Peça<input id="peca" required placeholder="Ex.: filtro de ar"></label>
+<button>Procurar peça</button>
+</form>
+<div id="links" aria-live="polite"></div>
 <script>
 const $ = id => document.getElementById(id);
-const nomeMoto = m => `${m.modelo} (${m.ano})`;
-const limpar = t => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-function criar(tag, texto, pai) {
-  const e = document.createElement(tag);
-  e.textContent = texto;
-  pai.append(e);
-  return e;
-}
-MOTOS.forEach((m, i) => $("moto").add(new Option(nomeMoto(m), i)));
-function mostrar() {
-  const atual = MOTOS[$("moto").value], q = limpar($("busca").value);
-  const pecas = atual.pecas.filter(p => limpar(`${p.parte} ${p.nome} ${p.codigo}`).includes(q));
-  $("lista").replaceChildren();
-  if (!pecas.length) criar("p", "Nenhuma peça encontrada. Tente outro nome ou código.", $("lista"));
-  for (const p of pecas) {
-    const caixa = criar("article", "", $("lista"));
-    criar("strong", `${p.parte}: ${p.nome}`, caixa);
-    criar("div", "Código ", caixa).append(Object.assign(document.createElement("code"), { textContent: p.codigo }));
-    const outras = MOTOS.filter(m => m !== atual && m.pecas.some(x => x.codigo === p.codigo)).map(nomeMoto);
-    criar("div", outras.length ? `Também serve em: ${outras.join(", ")}` : "Nenhuma outra moto cadastrada usa este código.", caixa);
-  }
-}
-$("moto").onchange = mostrar;
-$("busca").oninput = mostrar;
-mostrar();
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const base = `${$("peca").value} ${$("moto").value} ${$("ano").value}`;
+  const google = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
+  const opcoes = [
+    ["Descobrir o código original", google(base + " código original catálogo")],
+    ["Ver em quais motos serve", google(base + " compatível com")],
+    ["Ver preços", "https://lista.mercadolivre.com.br/" + encodeURIComponent(base.trim().replace(/\s+/g, "-"))]
+  ];
+  $("links").replaceChildren(...opcoes.map(([texto, url]) =>
+    Object.assign(document.createElement("a"), { textContent: texto, href: url, target: "_blank", rel: "noopener" })));
+  const aviso = document.createElement("p");
+  aviso.textContent = "Antes de comprar, confirme o código com a loja ou concessionária, informando o número do chassi.";
+  $("links").append(aviso);
+};
 </script>
 </body>
 </html>
